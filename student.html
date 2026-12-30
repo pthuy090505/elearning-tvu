@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sinh viên - E-Learning Mini TVU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css?v=8" />
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800">
+  <header class="sticky top-0 z-30 bg-blue-700 text-white shadow-md">
+    <div class="px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="px-2.5 py-1.5 rounded-lg hover:bg-white/15 transition text-lg leading-none" aria-label="Menu">&#9776;</button>
+        <div class="font-bold text-lg tracking-tight">E-Learning Mini TVU</div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="userGreeting" class="hidden sm:inline-block px-4 py-1.5 rounded-full bg-white/15 text-amber-300 text-xs font-bold">
+          Xin chào, Sinh viên
+        </span>
+        <button onclick="logout()" class="px-4 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shadow">
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex">
+    <aside id="sidebar" class="sidebar-transition fixed lg:sticky top-16 left-0 z-20 w-64 h-[calc(100vh-4rem)] bg-white border-r border-slate-200 p-4 overflow-y-auto -translate-x-full lg:translate-x-0 shadow-lg lg:shadow-none">
+      <p class="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Học tập</p>
+      <nav class="space-y-1">
+        <button onclick="switchStudentTab('courses')" data-tab="courses" class="stud-nav w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-blue-50 text-blue-700 transition">
+          Khóa học &amp; Ghi danh
+        </button>
+        <button onclick="switchStudentTab('submissions')" data-tab="submissions" class="stud-nav w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+          Nộp bài tập
+        </button>
+        <button onclick="switchStudentTab('grades')" data-tab="grades" class="stud-nav w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+          Điểm số của tôi
+        </button>
+        <button onclick="switchStudentTab('profile')" data-tab="profile" class="stud-nav w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+          Hồ sơ cá nhân
+        </button>
+      </nav>
+    </aside>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+      <section class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 card-hover">
+          <p class="text-[11px] font-bold text-blue-600 uppercase">Đã ghi danh</p>
+          <p id="statEnrolled" class="text-2xl font-extrabold text-slate-800 mt-1">0 lớp</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 card-hover">
+          <p class="text-[11px] font-bold text-emerald-600 uppercase">Bài đã nộp</p>
+          <p id="statSubmitted" class="text-2xl font-extrabold text-slate-800 mt-1">0 bài</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 card-hover col-span-2 lg:col-span-1">
+          <p class="text-[11px] font-bold text-purple-600 uppercase">Môn đã có điểm</p>
+          <p id="statGraded" class="text-2xl font-extrabold text-slate-800 mt-1">0 môn</p>
+        </div>
+      </section>
+
+      <section id="tab-courses" class="stud-tab space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 class="text-xl font-extrabold text-slate-800">Danh sách Học phần</h2>
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="courseSearchInput" oninput="renderStudentCourses()" placeholder="Tìm môn học, giảng viên..." class="sm:w-64 px-4 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <select id="courseEnrollFilter" onchange="renderStudentCourses()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="all">Tất cả</option>
+              <option value="enrolled">Đã ghi danh</option>
+              <option value="available">Chưa ghi danh</option>
+            </select>
+          </div>
+        </div>
+        <div id="studentCoursesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <section id="tab-submissions" class="stud-tab hidden space-y-4">
+        <h2 class="text-xl font-extrabold text-slate-800">Nộp bài tập</h2>
+        <form onsubmit="handleSubmitAssignment(event)" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4 max-w-2xl">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Chọn học phần đã ghi danh</label>
+            <select id="subCourseSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Ghi chú / Link bài làm</label>
+            <textarea id="subNoteInput" rows="2" placeholder="Nhập ghi chú hoặc link Google Drive/GitHub..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Đính kèm file (PDF/DOCX/ZIP...)</label>
+            <input id="subFileInput" type="file" class="text-xs text-slate-600" />
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">
+            Nộp bài
+          </button>
+        </form>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-500 text-[11px] uppercase font-bold border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Học phần</th>
+                <th class="px-4 py-3">File / Ghi chú</th>
+                <th class="px-4 py-3">Thời gian nộp</th>
+                <th class="px-4 py-3">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="studentSubmissionsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-grades" class="stud-tab hidden space-y-4">
+        <h2 class="text-xl font-extrabold text-slate-800">Bảng điểm cá nhân</h2>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-500 text-[11px] uppercase font-bold border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Học phần</th>
+                <th class="px-4 py-3">Điểm số</th>
+                <th class="px-4 py-3">Nhận xét của giảng viên</th>
+              </tr>
+            </thead>
+            <tbody id="studentGradesBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-profile" class="stud-tab hidden">
+        <div class="max-w-4xl bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="h-32 bg-gradient-to-r from-blue-900 via-blue-700 to-sky-600 relative">
+            <span class="hidden sm:inline-block absolute top-4 right-5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-[11px] font-medium">
+              Trường Đại học Trà Vinh • Hồ sơ Sinh viên
+            </span>
+          </div>
+
+          <div class="px-6 sm:px-8 pb-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 mb-6">
+              <div class="flex items-end gap-4">
+                <div class="relative shrink-0">
+                  <div id="profileAvatarFallback" class="w-24 h-24 rounded-full border-4 border-white bg-blue-900 text-white flex items-center justify-center text-2xl font-bold shadow">SV</div>
+                  <img id="profileAvatarImg" src="" alt="Ảnh đại diện" class="hidden w-24 h-24 rounded-full border-4 border-white object-cover shadow" />
+                  <label for="profileAvatarInput" title="Đổi ảnh đại diện" class="absolute bottom-0 right-0 px-2 py-0.5 rounded-full bg-white border border-slate-300 text-[10px] font-semibold text-slate-700 hover:text-blue-700 cursor-pointer shadow-sm">
+                    Đổi ảnh
+                  </label>
+                  <input id="profileAvatarInput" type="file" accept="image/*" class="hidden" onchange="handleAvatarChange(this)" />
+                </div>
+
+                <div class="pb-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 id="profileName" class="text-xl sm:text-2xl font-bold text-slate-900">—</h3>
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">Sinh viên</span>
+                  </div>
+                  <p id="profileEmailSub" class="text-sm text-slate-500 mt-0.5">—</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pb-1">
+                <button onclick="openEditProfileModal()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+                  Chỉnh sửa hồ sơ
+                </button>
+                <button onclick="openChangePasswordModal()" class="px-4 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold transition">
+                  Đổi mật khẩu
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Email định danh</p>
+                <p id="profileEmail" class="text-sm font-semibold text-slate-800 mt-1 break-all">—</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">MSSV</p>
+                <p id="profileMssv" class="text-sm font-semibold text-slate-800 mt-1">—</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Số điện thoại</p>
+                <p id="profilePhone" class="text-sm font-semibold text-slate-800 mt-1">—</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Tiến độ học tập</p>
+                <p id="profileQuickStat" class="text-sm font-semibold text-slate-800 mt-1">—</p>
+              </div>
+              <div class="md:col-span-2 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Giới thiệu</p>
+                <p id="profileBio" class="text-sm text-slate-700 mt-1 leading-relaxed">—</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="editProfileModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-800">Cập nhật hồ sơ</h3>
+        <button onclick="closeEditProfileModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <form onsubmit="handleUpdateProfile(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Họ và tên</label>
+          <input id="editProfileName" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Số điện thoại</label>
+          <input id="editProfilePhone" type="text" placeholder="VD: 0912345678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Giới thiệu</label>
+          <textarea id="editProfileBio" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeEditProfileModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">Lưu thay đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="changePasswordModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-800">Đổi mật khẩu</h3>
+        <button onclick="closeChangePasswordModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <form onsubmit="handleChangePassword(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Mật khẩu hiện tại</label>
+          <input id="oldPasswordInput" type="password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Mật khẩu mới</label>
+          <input id="newPasswordInput" type="password" required minlength="6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Xác nhận mật khẩu mới</label>
+          <input id="confirmPasswordInput" type="password" required minlength="6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeChangePasswordModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">Cập nhật mật khẩu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer"></div>
+
+  <script src="storage.js?v=8"></script>
+  <script src="auth.js?v=8"></script>
+  <script src="student.js?v=8"></script>
+</body>
+</html>
